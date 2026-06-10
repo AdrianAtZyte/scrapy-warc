@@ -119,7 +119,7 @@ class GzipWarcExporter(WarcExporter):
 
 
 class WarcItemFilter(ItemFilter):
-    """Feed item filter that accepts only :class:`~scrapy_warc.items.WarcItem` instances.
+    """Feed item filter accepting only :class:`~scrapy_warc.items.WarcItem` items.
 
     Use this as the ``item_filter`` in a FEEDS entry to ensure that only
     ``WarcItem`` objects are written to the WARC output, even when the spider

@@ -10,7 +10,6 @@ from warcio.archiveiterator import ArchiveIterator
 from scrapy_warc.exporters import GzipWarcExporter, WarcExporter, WarcItemFilter
 from scrapy_warc.items import WarcItem
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -77,7 +76,10 @@ class TestWarcExporterValidItems:
     def test_target_uri_matches_item_url(self):
         item = make_warc_item(url="https://example.com/page")
         records = read_records(export_items(item))
-        assert records[0].rec_headers.get_header("WARC-Target-URI") == "https://example.com/page"
+        assert (
+            records[0].rec_headers.get_header("WARC-Target-URI")
+            == "https://example.com/page"
+        )
 
     def test_http_status_code_in_response(self):
         item = make_warc_item(status=200)
@@ -226,7 +228,10 @@ class TestWarcExporterMissingFields:
         good = make_warc_item(url="https://example.com/good")
         records = read_records(export_items(bad, good))
         assert len(records) == 1
-        assert records[0].rec_headers.get_header("WARC-Target-URI") == "https://example.com/good"
+        assert (
+            records[0].rec_headers.get_header("WARC-Target-URI")
+            == "https://example.com/good"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +247,9 @@ class TestWarcItemFilter:
         assert self.filter.accepts(make_warc_item()) is True
 
     def test_rejects_plain_dict(self):
-        assert self.filter.accepts({"url": "https://example.com/", "status": 200}) is False
+        assert (
+            self.filter.accepts({"url": "https://example.com/", "status": 200}) is False
+        )
 
     def test_rejects_other_scrapy_item_subclass(self):
         assert self.filter.accepts(OtherItem(name="product")) is False
