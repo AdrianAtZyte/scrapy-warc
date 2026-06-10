@@ -1,4 +1,4 @@
-# scrapy-feedexporter-warc
+# scrapy-warc
 
 A Scrapy feed exporter for storing crawled web pages in [WARC](https://en.wikipedia.org/wiki/Web_ARChive) (Web ARChive) format.
 
@@ -9,7 +9,7 @@ WARC is the standard archival format used by the [Internet Archive](https://arch
 ## Installation
 
 ```bash
-pip install scrapy-feedexporter-warc
+pip install scrapy-warc
 ```
 
 Requires Python 3.9+ and Scrapy 2.6+.
@@ -23,10 +23,10 @@ Requires Python 3.9+ and Scrapy 2.6+.
 ```python
 # settings.py
 
-from scrapy_feedexporter_warc.exporters import WarcItemFilter
+from scrapy_warc.exporters import WarcItemFilter
 
 FEED_EXPORTERS = {
-    "warc": "scrapy_feedexporter_warc.exporters.WarcExporter",
+    "warc": "scrapy_warc.exporters.WarcExporter",
 }
 
 FEEDS = {
@@ -44,7 +44,7 @@ FEEDS = {
 # myspider.py
 
 import scrapy
-from scrapy_feedexporter_warc.items import WarcItem
+from scrapy_warc.items import WarcItem
 
 
 class MySpider(scrapy.Spider):
@@ -104,7 +104,7 @@ Register the WARC format so Scrapy knows which class to use:
 
 ```python
 FEED_EXPORTERS = {
-    "warc": "scrapy_feedexporter_warc.exporters.WarcExporter",
+    "warc": "scrapy_warc.exporters.WarcExporter",
 }
 ```
 
@@ -113,7 +113,7 @@ FEED_EXPORTERS = {
 Standard Scrapy `FEEDS` configuration. The `item_filter` key is strongly recommended so that only `WarcItem` instances reach the exporter:
 
 ```python
-from scrapy_feedexporter_warc.exporters import WarcItemFilter
+from scrapy_warc.exporters import WarcItemFilter
 
 FEEDS = {
     "output.warc": {
@@ -125,21 +125,14 @@ FEEDS = {
 
 #### Gzip-compressed output (`.warc.gz`)
 
-To write individually gzip-compressed WARC records (the standard `.warc.gz` format), pass `gzip=True` via the exporter's constructor. Because Scrapy does not forward arbitrary feed options to exporters, the recommended approach is to subclass `WarcExporter`:
+To write individually gzip-compressed WARC records (the standard `.warc.gz` format), use the provided `GzipWarcExporter` class. It is a thin `WarcExporter` subclass that defaults `gzip=True`, so you don't have to recreate it yourself. Because Scrapy does not forward arbitrary feed options to exporters, register it as a separate feed format:
 
 ```python
 # settings.py
-from scrapy_feedexporter_warc.exporters import WarcExporter, WarcItemFilter
-
-
-class GzipWarcExporter(WarcExporter):
-    def __init__(self, file, *args, **kwargs):
-        kwargs.setdefault("gzip", True)
-        super().__init__(file, *args, **kwargs)
-
+from scrapy_warc.exporters import WarcItemFilter
 
 FEED_EXPORTERS = {
-    "warc.gz": "myproject.settings.GzipWarcExporter",
+    "warc.gz": "scrapy_warc.exporters.GzipWarcExporter",
 }
 
 FEEDS = {
@@ -155,7 +148,7 @@ FEEDS = {
 When a spider yields multiple item types (e.g. a `ProductItem` and a `WarcItem`), use `WarcItemFilter` to ensure that only `WarcItem` instances go to the WARC feed while other items continue to their own feeds:
 
 ```python
-from scrapy_feedexporter_warc.exporters import WarcItemFilter
+from scrapy_warc.exporters import WarcItemFilter
 
 FEEDS = {
     # WARC archive – only WarcItems

@@ -3,7 +3,7 @@
 import pytest
 import scrapy
 
-from scrapy_feedexporter_warc.items import WarcItem
+from scrapy_warc.items import WarcItem
 
 
 class TestWarcItemSchema:

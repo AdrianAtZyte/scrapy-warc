@@ -19,7 +19,7 @@ class WarcItem(scrapy.Item):
 
     Example::
 
-        from scrapy_feedexporter_warc.items import WarcItem
+        from scrapy_warc.items import WarcItem
 
         item = WarcItem(
             url="https://example.com/",

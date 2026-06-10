@@ -3,7 +3,7 @@ requires = ["setuptools>=45", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "scrapy-feedexporter-warc"
+name = "scrapy-warc"
 version = "0.1.0"
 description = "A Scrapy feed exporter for storing crawled pages in WARC format"
 readme = "README.md"
@@ -34,15 +34,15 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/zytedata/scrapy-feedexporter-warc"
-Repository = "https://github.com/zytedata/scrapy-feedexporter-warc"
-"Bug Tracker" = "https://github.com/zytedata/scrapy-feedexporter-warc/issues"
+Homepage = "https://github.com/zytedata/scrapy-warc"
+Repository = "https://github.com/zytedata/scrapy-warc"
+"Bug Tracker" = "https://github.com/zytedata/scrapy-warc/issues"
 
 [tool.setuptools.packages.find]
-include = ["scrapy_feedexporter_warc*"]
+include = ["scrapy_warc*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source = ["scrapy_feedexporter_warc"]
+source = ["scrapy_warc"]

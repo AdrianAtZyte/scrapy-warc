@@ -7,8 +7,8 @@ import pytest
 import scrapy
 from warcio.archiveiterator import ArchiveIterator
 
-from scrapy_feedexporter_warc.exporters import WarcExporter, WarcItemFilter
-from scrapy_feedexporter_warc.items import WarcItem
+from scrapy_warc.exporters import GzipWarcExporter, WarcExporter, WarcItemFilter
+from scrapy_warc.items import WarcItem
 
 
 # ---------------------------------------------------------------------------
@@ -139,6 +139,46 @@ class TestWarcExporterValidItems:
 
 
 # ---------------------------------------------------------------------------
+# GzipWarcExporter
+# ---------------------------------------------------------------------------
+
+
+class TestGzipWarcExporter:
+    def test_is_warc_exporter_subclass(self):
+        assert issubclass(GzipWarcExporter, WarcExporter)
+
+    def test_produces_valid_warc(self):
+        buf = BytesIO()
+        exporter = GzipWarcExporter(buf)
+        exporter.start_exporting()
+        exporter.export_item(make_warc_item())
+        exporter.finish_exporting()
+        buf.seek(0)
+        records = read_records(buf)
+        assert len(records) == 1
+        assert records[0].rec_type == "response"
+
+    def test_output_is_gzip_compressed(self):
+        buf = BytesIO()
+        exporter = GzipWarcExporter(buf)
+        exporter.start_exporting()
+        exporter.export_item(make_warc_item())
+        exporter.finish_exporting()
+        buf.seek(0)
+        # gzip streams start with the magic bytes 0x1f 0x8b.
+        assert buf.read(2) == b"\x1f\x8b"
+
+    def test_explicit_gzip_false_is_overridable(self):
+        buf = BytesIO()
+        exporter = GzipWarcExporter(buf, gzip=False)
+        exporter.start_exporting()
+        exporter.export_item(make_warc_item())
+        exporter.finish_exporting()
+        buf.seek(0)
+        assert buf.read(2) != b"\x1f\x8b"
+
+
+# ---------------------------------------------------------------------------
 # WarcExporter – missing / invalid required fields
 # ---------------------------------------------------------------------------
 
@@ -158,7 +198,7 @@ class TestWarcExporterMissingFields:
         del fields[missing_field]
         item = WarcItem(**fields)
 
-        with caplog.at_level(logging.WARNING, logger="scrapy_feedexporter_warc.exporters"):
+        with caplog.at_level(logging.WARNING, logger="scrapy_warc.exporters"):
             records = read_records(export_items(item))
 
         assert len(records) == 0
@@ -166,7 +206,7 @@ class TestWarcExporterMissingFields:
 
     def test_warning_message_mentions_skipping(self, caplog):
         item = WarcItem(status=200, headers=_DEFAULT_HEADERS, body=_DEFAULT_BODY)
-        with caplog.at_level(logging.WARNING, logger="scrapy_feedexporter_warc.exporters"):
+        with caplog.at_level(logging.WARNING, logger="scrapy_warc.exporters"):
             export_items(item)
         assert "Skipping" in caplog.text
 
@@ -177,7 +217,7 @@ class TestWarcExporterMissingFields:
             headers=_DEFAULT_HEADERS,
             body=None,
         )
-        with caplog.at_level(logging.WARNING, logger="scrapy_feedexporter_warc.exporters"):
+        with caplog.at_level(logging.WARNING, logger="scrapy_warc.exporters"):
             records = read_records(export_items(item))
         assert len(records) == 0
 

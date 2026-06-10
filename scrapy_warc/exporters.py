@@ -7,7 +7,7 @@ from scrapy.extensions.feedexport import ItemFilter
 from warcio.statusandheaders import StatusAndHeaders
 from warcio.warcwriter import WARCWriter
 
-from scrapy_feedexporter_warc.items import WarcItem
+from scrapy_warc.items import WarcItem
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ _REQUIRED_FIELDS = ("url", "status", "headers", "body")
 class WarcExporter(BaseItemExporter):
     """Scrapy feed exporter that writes items as WARC response records.
 
-    Each exported item must be a :class:`~scrapy_feedexporter_warc.items.WarcItem`
+    Each exported item must be a :class:`~scrapy_warc.items.WarcItem`
     (or a compatible mapping) with the following fields:
 
     - ``url`` (str): The URL of the HTTP response.
@@ -39,10 +39,10 @@ class WarcExporter(BaseItemExporter):
     Configure via Scrapy's ``FEED_EXPORTERS`` and ``FEEDS`` settings::
 
         # settings.py
-        from scrapy_feedexporter_warc.exporters import WarcItemFilter
+        from scrapy_warc.exporters import WarcItemFilter
 
         FEED_EXPORTERS = {
-            "warc": "scrapy_feedexporter_warc.exporters.WarcExporter",
+            "warc": "scrapy_warc.exporters.WarcExporter",
         }
 
         FEEDS = {
@@ -90,8 +90,36 @@ class WarcExporter(BaseItemExporter):
         return StatusAndHeaders(status_line, headers, protocol=protocol)
 
 
+class GzipWarcExporter(WarcExporter):
+    """:class:`WarcExporter` variant that gzip-compresses each WARC record.
+
+    This is a convenience subclass for writing the standard ``.warc.gz``
+    format without having to set ``gzip=True`` yourself. Because Scrapy does
+    not forward arbitrary feed options to exporters, register this class as a
+    separate feed format instead of passing ``gzip`` through ``FEEDS``::
+
+        # settings.py
+        from scrapy_warc.exporters import WarcItemFilter
+
+        FEED_EXPORTERS = {
+            "warc.gz": "scrapy_warc.exporters.GzipWarcExporter",
+        }
+
+        FEEDS = {
+            "output.warc.gz": {
+                "format": "warc.gz",
+                "item_filter": WarcItemFilter,
+            },
+        }
+    """
+
+    def __init__(self, file, *args, **kwargs):
+        kwargs.setdefault("gzip", True)
+        super().__init__(file, *args, **kwargs)
+
+
 class WarcItemFilter(ItemFilter):
-    """Feed item filter that accepts only :class:`~scrapy_feedexporter_warc.items.WarcItem` instances.
+    """Feed item filter that accepts only :class:`~scrapy_warc.items.WarcItem` instances.
 
     Use this as the ``item_filter`` in a FEEDS entry to ensure that only
     ``WarcItem`` objects are written to the WARC output, even when the spider
