@@ -176,4 +176,4 @@ pytest
 
 ## License
 
-BSD-3-Clause. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
